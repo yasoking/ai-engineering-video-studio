@@ -74,7 +74,7 @@
 
 # \## System Architecture
 
-# 
+# !\[AI Engineering Video Studio Architecture](images/system-architecture.png)
 
 # ```mermaid
 
