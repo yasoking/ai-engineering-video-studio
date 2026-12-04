@@ -1,0 +1,622 @@
+{
+  "name": "AI Aerodynamics YouTube Video Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Aerodynamics Video Pipeline\n**Claude** writes research + Arabic script + storyboard → **Manim / Remotion / Blender** render the scenes → **FFmpeg + TTS narration** assemble → **10 min 1080p** video uploaded to YouTube.\n\n**Before you run**\n1. Self-hosted n8n with: manim, remotion template, blender, ffmpeg, edge-tts (see README)\n2. Credentials: *Anthropic API Key* (Header Auth: name `x-api-key`), *YouTube OAuth2*\n3. Edit the **Config** node (topic, voice, paths)\n4. n8n env: `NODES_EXCLUDE=[]` (Execute Command) and `N8N_RESTRICT_FILE_ACCESS_TO=/data`",
+        "height": 300,
+        "width": 760,
+        "color": 7
+      },
+      "id": "220a2972-06c2-485b-bc14-3b90d1c829f1",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Claude\nResearch, Arabic script and storyboard",
+        "height": 330,
+        "width": 1230,
+        "color": 6
+      },
+      "id": "26f10733-7ba8-47f7-8b95-68ca21d1f5fa",
+      "name": "Stage 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        432,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Visual engines\nManim = equations and aerodynamics\nRemotion = motion graphics\nBlender = 3D aircraft",
+        "height": 660,
+        "width": 640,
+        "color": 3
+      },
+      "id": "4bf103c5-0bad-4b65-af0a-2bc26829bbbd",
+      "name": "Stage 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · FFmpeg + Narration\nAutomatic video assembly",
+        "height": 330,
+        "width": 880,
+        "color": 5
+      },
+      "id": "4965fc70-9809-49ed-b15c-da853cc00145",
+      "name": "Stage 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2448,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 · YouTube\n10-minute 1080p educational engineering video",
+        "height": 330,
+        "width": 420,
+        "color": 4
+      },
+      "id": "f1bd47a5-3d18-4ddf-9eae-5d5c6bbb33d7",
+      "name": "Stage 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3344,
+        448
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "18a5dc7a-d8c1-4f7f-b741-0132402f7c2c",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "topic",
+              "type": "string",
+              "value": "How aircraft wings generate lift: aerodynamics fundamentals from intuition to equations"
+            },
+            {
+              "id": "c2",
+              "name": "model",
+              "type": "string",
+              "value": "claude-sonnet-5-5"
+            },
+            {
+              "id": "c3",
+              "name": "targetSeconds",
+              "type": "number",
+              "value": 600
+            },
+            {
+              "id": "c4",
+              "name": "voice",
+              "type": "string",
+              "value": "ar-SA-HamzaNeural"
+            },
+            {
+              "id": "c5",
+              "name": "workDir",
+              "type": "string",
+              "value": "/data/aero-video"
+            },
+            {
+              "id": "c6",
+              "name": "remotionDir",
+              "type": "string",
+              "value": "/data/remotion-template"
+            },
+            {
+              "id": "c7",
+              "name": "runId",
+              "type": "string",
+              "value": "={{ $now.format('yyyyMMdd-HHmmss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e0c53cfa-f174-4585-8cd9-02e65f31f591",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=mkdir -p \"{{ $json.workDir }}/{{ $json.runId }}/scenes\" \"{{ $json.workDir }}/{{ $json.runId }}/media\" \"{{ $json.workDir }}/{{ $json.runId }}/clips\" \"{{ $json.workDir }}/{{ $json.runId }}/audio\" \"{{ $json.workDir }}/{{ $json.runId }}/final\""
+      },
+      "id": "fdae1969-6e28-42bf-a711-cdd1cd6a27ec",
+      "name": "Prepare Workspace",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        464,
+        608
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\n\nconst system = `You are a senior aerospace engineering educator and YouTube scriptwriter. You write in clear Modern Standard Arabic for engineering students. Use the web_search tool to verify key facts, equations and numbers before you write. Your final answer must be ONE valid JSON object and nothing else: no markdown fences, no commentary.`;\n\nconst user = `Topic: ${cfg.topic}\nNarration language: Modern Standard Arabic (simple, spoken-friendly).\nTarget total length: ${cfg.targetSeconds} seconds.\n\nSteps:\n1) Research with web_search (definitions, governing equations, typical real numbers, common misconceptions).\n2) Design a clear teaching arc: hook, intuition, equations, worked numbers, real aircraft examples, recap.\n3) Write the storyboard and the full Arabic voice-over.\n\nReturn exactly this JSON shape:\n{\n  \"title_ar\": \"YouTube title in Arabic, max 90 characters\",\n  \"title_en\": \"English working title\",\n  \"description_ar\": \"YouTube description in Arabic, 120-200 words, with key takeaways\",\n  \"tags\": [\"8-15 short tags in Arabic and English\"],\n  \"scenes\": [\n    {\n      \"type\": \"manim | remotion | blender\",\n      \"title\": \"short English scene title\",\n      \"duration_sec\": 30,\n      \"narration_ar\": \"Arabic voice-over for this scene\",\n      \"visual_brief\": \"English, detailed description of exactly what appears on screen and how it animates\"\n    }\n  ]\n}\n\nRules:\n- 18 to 24 scenes, each 20-45 seconds. Durations must sum to about ${cfg.targetSeconds} seconds.\n- narration_ar length is about 2.2 Arabic words per second of duration. Text must be clean for a TTS engine: no LaTeX, no markdown, no emojis, no Latin letters. Spell out equations and symbols in Arabic words.\n- type \"manim\": equations, derivations, graphs (lift curve, polars, Reynolds number), vector fields, pressure distributions. About 40% of scenes.\n- type \"remotion\": motion graphics and explanations: intro/outro, definitions, comparisons, step lists, animated diagrams, key-takeaway cards. About 35% of scenes.\n- type \"blender\": 3D aircraft and wing animations: flying aircraft, airflow around an airfoil, control surfaces, angle of attack. About 25% of scenes.\n- Use every type at least 3 times. First scene = hook. Last scene = recap + call to action.\n- visual_brief must be concrete and self-contained: a programmer who never saw the script must be able to build it. Give equations in LaTeX for manim scenes. Keep on-screen text in English or math symbols.\n- Facts, formulas and numbers must be accurate. Do not invent statistics.`;\n\nreturn [{ json: { requestBody: {\n  model: cfg.model,\n  max_tokens: 16000,\n  system,\n  tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 6 }],\n  messages: [{ role: 'user', content: user }]\n}}}];"
+      },
+      "id": "7d3d9c49-b3b1-4dbf-9ceb-6bb886a1eefe",
+      "name": "Build Script Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "timeout": 900000
+        }
+      },
+      "id": "6b642a67-2cce-453d-993e-ec2c15f37309",
+      "name": "Claude - Research, Script, Storyboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        608
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 8000
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst runDir = `${cfg.workDir}/${cfg.runId}`;\nconst resp = $input.first().json;\n\nif (resp.error) throw new Error('Claude request failed: ' + JSON.stringify(resp.error));\nif (resp.stop_reason === 'max_tokens') throw new Error('Claude ran out of tokens writing the storyboard. Lower the scene count or raise max_tokens.');\n\nconst texts = (resp.content || []).filter(b => b.type === 'text').map(b => b.text);\nconst tryParse = (t) => {\n  const a = t.indexOf('{'), b = t.lastIndexOf('}');\n  if (a === -1 || b <= a) return null;\n  try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; }\n};\nlet sb = tryParse(texts.join('')) || tryParse(texts.join('\\n'));\nfor (let i = texts.length - 1; i >= 0 && !sb; i--) sb = tryParse(texts[i]);\nif (!sb || !Array.isArray(sb.scenes) || sb.scenes.length < 6) {\n  throw new Error('Could not parse a valid storyboard from the Claude response.');\n}\n\nconst allowed = ['manim', 'remotion', 'blender'];\nconst N = sb.scenes.length;\nconst outline = sb.scenes.map((s, i) => `${i + 1}. [${s.type}] ${s.title}`).join('\\n');\nconst meta = {\n  title_ar: sb.title_ar, title_en: sb.title_en,\n  description_ar: sb.description_ar, tags: sb.tags || []\n};\n\nconst SYS = {\n  manim: `You write Manim Community Edition (v0.18+) Python code.\nRules:\n- One single file. Start with: from manim import *\n- Exactly one class named SceneMain(Scene). Use ThreeDScene only if 3D is really needed, but still name the class SceneMain.\n- First line of construct(): self.camera.background_color = \"#0d1117\"\n- Total runtime must be close to the target duration: plan run_time values and pad with self.wait() at the end.\n- Use MathTex/Tex for equations (LaTeX is installed), Axes/NumberPlane/FunctionGraph for plots, Arrow/VectorField/StreamLines for airflow.\n- On-screen text in English or LaTeX symbols only (Arabic narration is added separately). Keep font_size <= 44 and make sure everything fits inside the 16:9 frame (use scale_to_fit_width when needed).\n- No external files, images, SVGs or audio. No input(). Use only classes and methods that exist in Manim CE.\n- Prefer simple, robust constructs over fancy ones. The code must run without errors on the first try.\nOutput ONLY the complete Python code.`,\n  remotion: `You write Remotion v4 React + TypeScript code.\nRules:\n- Output a single file: Scene.tsx\n- It must contain: export const Scene: React.FC = () => { ... }\n- Import only from 'react' and 'remotion' (AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Sequence, Easing).\n- Canvas is 1920x1080 at 30 fps. Use useVideoConfig().durationInFrames and spread the animation across the WHOLE duration.\n- Dark theme: background #0d1117, text #e6edf3, accents #58a6ff and #f0883e.\n- Inline styles and inline SVG only. No external images, fonts, packages or network calls.\n- font-family: \"Noto Sans Arabic\", \"Segoe UI\", Arial, sans-serif. Any Arabic on-screen text needs direction: \"rtl\".\n- Make it a polished explanatory motion graphic: animated diagrams, labeled arrows, staged text reveals, comparisons, charts drawn with SVG.\nOutput ONLY the complete TypeScript code.`,\n  blender: `You write Blender 4.x Python (bpy) scripts that run headless: blender -b -P script.py\nRules:\n- Read env vars with os.environ: OUT_PATH (output .mp4 path), DURATION (seconds, float), FPS (int).\n- Start with bpy.ops.wm.read_factory_settings(use_empty=True).\n- Build everything from primitives and curves: no external files, no add-ons. Simplified aircraft, wing or airfoil, sky-colored world, arrows or small particles for airflow.\n- Animate with keyframes across the whole duration: frame_start=1, frame_end=int(DURATION*FPS). Use smooth interpolation. Add a keyframed camera for a cinematic move, plus a sun light and a fill light.\n- Render settings: engine CYCLES, device CPU, samples 24, denoising off, resolution 1920x1080 at 100 percent, fps=FPS, image_settings.file_format='FFMPEG', ffmpeg.format='MPEG4', ffmpeg.codec='H264', ffmpeg.constant_rate_factor='MEDIUM', render.use_file_extension=False, render.filepath=OUT_PATH.\n- Keep geometry low-poly so the render is fast.\n- Use correct Blender 4.x API names. For materials use use_nodes with the Principled BSDF inputs by name.\n- Finish with bpy.ops.render.render(animation=True)\nOutput ONLY the complete Python script.`\n};\n\nconst items = sb.scenes.map((s, i) => {\n  const type = allowed.includes(s.type) ? s.type : 'remotion';\n  const duration = Math.max(8, Math.min(90, Math.round(Number(s.duration_sec) || 30)));\n  const frames = duration * 30;\n  const id = 's' + String(i + 1).padStart(2, '0');\n  const user = `Video topic: ${cfg.topic}\nFull video outline (for continuity):\n${outline}\n\nThis is scene ${i + 1} of ${N}: \"${s.title}\"\nTarget on-screen duration: ${duration} seconds (${frames} frames at 30 fps).\n\nVisual brief:\n${s.visual_brief}\n\nVoice-over for this scene (timing context only, do not print it on screen):\n${s.narration_ar}\n\nWrite the complete code now.`;\n  return { json: {\n    runId: cfg.runId, runDir, idx: i, id, type, title: s.title,\n    duration, frames, narration: String(s.narration_ar || ''), meta,\n    requestBody: {\n      model: cfg.model, max_tokens: 8000, system: SYS[type],\n      messages: [{ role: 'user', content: user }]\n    }\n  }};\n});\n\nfor (const t of allowed) {\n  if (!items.some(x => x.json.type === t)) {\n    throw new Error(`Storyboard has no \"${t}\" scene. Run the workflow again.`);\n  }\n}\nreturn items;"
+      },
+      "id": "9ccb184e-049d-4d55-a43a-8c2153ed5a41",
+      "name": "Parse Storyboard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 3
+            }
+          },
+          "timeout": 900000
+        }
+      },
+      "id": "352c786e-26d1-44ae-b0bc-2f414b92a014",
+      "name": "Claude - Generate Scene Code",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        608
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 8000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst scenes = $('Parse Storyboard').all();\nconst responses = $input.all();\nconst out = [];\n\nresponses.forEach((r, i) => {\n  const s = { ...scenes[i].json };\n  delete s.requestBody;\n  const j = r.json || {};\n  const raw = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('\\n');\n  let code = raw.trim();\n  const m = code.match(/```[a-zA-Z]*\\n([\\s\\S]*?)```/);\n  if (m) code = m[1].trim();\n\n  const D = s.runDir, ID = s.id;\n  const b64 = Buffer.from(code, 'utf8').toString('base64');\n  let renderCmd;\n\n  if (!code) {\n    renderCmd = `echo \"no code generated for ${ID}\"`;\n  } else if (s.type === 'manim') {\n    renderCmd = [\n      `D=\"${D}\"; ID=\"${ID}\"; STATUS=ok`,\n      `echo '${b64}' | base64 -d > \"$D/scenes/$ID.py\"`,\n      `cd \"$D/scenes\"`,\n      `manim render -r 1920,1080 --fps 30 --media_dir \"$D/media/$ID\" \"$D/scenes/$ID.py\" SceneMain > \"$D/media/$ID.log\" 2>&1 || STATUS=fail`,\n      `OUT=$(find \"$D/media/$ID\" -name SceneMain.mp4 -not -path '*partial*' 2>/dev/null | head -n 1)`,\n      `if [ -n \"$OUT\" ]; then cp \"$OUT\" \"$D/clips/$ID.mp4\"; else STATUS=fail; fi`,\n      `echo \"manim $ID $STATUS\"`\n    ].join('\\n');\n  } else if (s.type === 'remotion') {\n    renderCmd = [\n      `D=\"${D}\"; ID=\"${ID}\"; R=\"${cfg.remotionDir}\"; STATUS=ok`,\n      `echo '${b64}' | base64 -d > \"$D/scenes/$ID.tsx\"`,\n      `cp \"$D/scenes/$ID.tsx\" \"$R/src/Scene.tsx\"`,\n      `cd \"$R\"`,\n      `npx remotion render src/index.ts Scene \"$D/clips/$ID.mp4\" --props='{\"durationInFrames\":${s.frames}}' --codec=h264 --log=error > \"$D/media/$ID.log\" 2>&1 || STATUS=fail`,\n      `[ -s \"$D/clips/$ID.mp4\" ] || STATUS=fail`,\n      `echo \"remotion $ID $STATUS\"`\n    ].join('\\n');\n  } else {\n    renderCmd = [\n      `D=\"${D}\"; ID=\"${ID}\"; STATUS=ok`,\n      `echo '${b64}' | base64 -d > \"$D/scenes/$ID.py\"`,\n      `OUT_PATH=\"$D/clips/$ID.mp4\" DURATION=${s.duration} FPS=30 blender -b -noaudio -P \"$D/scenes/$ID.py\" > \"$D/media/$ID.log\" 2>&1 || STATUS=fail`,\n      `[ -s \"$D/clips/$ID.mp4\" ] || STATUS=fail`,\n      `echo \"blender $ID $STATUS\"`\n    ].join('\\n');\n  }\n  out.push({ json: { ...s, codeChars: code.length, renderCmd } });\n});\nreturn out;"
+      },
+      "id": "e6a2e31e-9d6a-402f-addc-24849c959112",
+      "name": "Extract Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r1",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "manim",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Manim"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r2",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "remotion",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Remotion"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "r3",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "blender",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Blender"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "80b4c224-2cb2-43d4-b362-28d713d7c6f4",
+      "name": "Route by Engine",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1776,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.renderCmd }}"
+      },
+      "id": "d79ad72e-5dda-455b-92df-feb71a87a058",
+      "name": "Manim - Equations & Aerodynamics",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        416
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.renderCmd }}"
+      },
+      "id": "4bd9c73c-e25a-4e05-a910-bb794927fe48",
+      "name": "Remotion - Motion Graphics",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        608
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.renderCmd }}"
+      },
+      "id": "b490dcce-67ca-4289-ac42-8d81c693a7af",
+      "name": "Blender - 3D Aircraft",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        784
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "218770cb-5185-4c38-87ba-5a8d8c1eb530",
+      "name": "Merge Renders",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        2256,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst scenes = $('Extract Code').all().map(i => i.json).sort((a, b) => a.idx - b.idx);\n\nreturn scenes.map(s => {\n  const D = s.runDir, ID = s.id;\n  const nb64 = Buffer.from(s.narration, 'utf8').toString('base64');\n  const narrCmd = [\n    `D=\"${D}\"; ID=\"${ID}\"; CLIP=\"$D/clips/$ID.mp4\"; FINAL=\"$D/clips/$ID.final.mp4\"; STATUS=ok`,\n    `echo '${nb64}' | base64 -d > \"$D/audio/$ID.txt\"`,\n    `edge-tts --voice \"${cfg.voice}\" --file \"$D/audio/$ID.txt\" --write-media \"$D/audio/$ID.mp3\" > \"$D/audio/$ID.log\" 2>&1 || true`,\n    `if [ ! -s \"$D/audio/$ID.mp3\" ]; then ffmpeg -y -loglevel error -f lavfi -i anullsrc=r=24000:cl=mono -t ${s.duration} \"$D/audio/$ID.mp3\"; STATUS=no_audio; fi`,\n    `A=$(ffprobe -v error -show_entries format=duration -of csv=p=0 \"$D/audio/$ID.mp3\")`,\n    `V=0`,\n    `if [ -s \"$CLIP\" ]; then V=$(ffprobe -v error -select_streams v:0 -show_entries format=duration -of csv=p=0 \"$CLIP\"); fi`,\n    `T=$(awk -v a=\"$A\" -v v=\"$V\" 'BEGIN{a=a+0.6; if (v+0>a) a=v+0; printf \"%.2f\", a}')`,\n    `AF=\"[1:a]aresample=48000,apad[a]\"`,\n    `if [ -s \"$CLIP\" ]; then`,\n    `  ffmpeg -y -loglevel error -i \"$CLIP\" -i \"$D/audio/$ID.mp3\" -filter_complex \"[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0d1117,fps=30,tpad=stop_mode=clone:stop_duration=40,format=yuv420p[v];$AF\" -map \"[v]\" -map \"[a]\" -t $T -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -ar 48000 -ac 2 \"$FINAL\" || STATUS=ffmpeg_fail`,\n    `else`,\n    `  STATUS=no_clip`,\n    `  ffmpeg -y -loglevel error -f lavfi -i \"color=c=0x0d1117:s=1920x1080:r=30\" -i \"$D/audio/$ID.mp3\" -filter_complex \"$AF\" -map 0:v -map \"[a]\" -t $T -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -ac 2 \"$FINAL\" || STATUS=ffmpeg_fail`,\n    `fi`,\n    `echo \"scene $ID $STATUS ($T s)\"`\n  ].join('\\n');\n  return { json: { id: ID, idx: s.idx, narrCmd } };\n});"
+      },
+      "id": "9de9b9db-672c-44e1-95da-fece63677544",
+      "name": "Collect Scenes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $json.narrCmd }}"
+      },
+      "id": "2e04bf4f-adec-47db-8f2f-f646a05b609e",
+      "name": "Narration + Fit Scene (FFmpeg)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2704,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst scenes = $('Extract Code').all().map(i => i.json).sort((a, b) => a.idx - b.idx);\nconst D = scenes[0].runDir;\nconst meta = scenes[0].meta || {};\n\nconst list = scenes.map(s => `file '${D}/clips/${s.id}.final.mp4'`).join('\\n');\nconst lb64 = Buffer.from(list, 'utf8').toString('base64');\n\nconst finalCmd = [\n  `D=\"${D}\"`,\n  `echo '${lb64}' | base64 -d > \"$D/final/list.txt\"`,\n  `ffmpeg -y -loglevel error -f concat -safe 0 -i \"$D/final/list.txt\" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart \"$D/final/video.mp4\"`,\n  `ffmpeg -y -loglevel error -ss 3 -i \"$D/final/video.mp4\" -frames:v 1 -q:v 2 \"$D/final/thumb.jpg\" || true`,\n  `echo \"final duration (s): $(ffprobe -v error -show_entries format=duration -of csv=p=0 \"$D/final/video.mp4\")\"`\n].join('\\n');\n\nreturn [{ json: {\n  finalCmd,\n  finalPath: `${D}/final/video.mp4`,\n  thumbPath: `${D}/final/thumb.jpg`,\n  title: String(meta.title_ar || meta.title_en || cfg.topic).slice(0, 100),\n  description: String(meta.description_ar || cfg.topic),\n  tags: (meta.tags || []).slice(0, 15).join(',')\n}}];"
+      },
+      "id": "bdcb451e-30ae-4d3f-8dc0-18a35cb38020",
+      "name": "Build Final Assembly",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2928,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ $('Build Final Assembly').first().json.finalCmd }}"
+      },
+      "id": "66c27488-e78f-4489-8f93-effaa6e67188",
+      "name": "Final Assembly (FFmpeg)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        608
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fileSelector": "={{ $('Build Final Assembly').first().json.finalPath }}",
+        "options": {}
+      },
+      "id": "c74c798b-d0b0-4368-b6b1-661419bed9f0",
+      "name": "Read Final Video",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3360,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('Build Final Assembly').first().json.title }}",
+        "regionCode": "SA",
+        "categoryId": "27",
+        "options": {
+          "defaultLanguage": "ar",
+          "description": "={{ $('Build Final Assembly').first().json.description }}",
+          "notifySubscribers": false,
+          "privacyStatus": "private",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $('Build Final Assembly').first().json.tags }}"
+        }
+      },
+      "id": "b599d2c7-90fc-4f9a-b594-49c78d4e0e0f",
+      "name": "Upload to YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        3584,
+        608
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Script Prompt": {
+      "main": [
+        [
+          {
+            "node": "Claude - Research, Script, Storyboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Research, Script, Storyboard": {
+      "main": [
+        [
+          {
+            "node": "Parse Storyboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Storyboard": {
+      "main": [
+        [
+          {
+            "node": "Claude - Generate Scene Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Generate Scene Code": {
+      "main": [
+        [
+          {
+            "node": "Extract Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Code": {
+      "main": [
+        [
+          {
+            "node": "Route by Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Renders": {
+      "main": [
+        [
+          {
+            "node": "Collect Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Final Video": {
+      "main": [
+        [
+          {
+            "node": "Upload to YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "b0265fcb-078b-4bf8-b69b-15ca3224d237",
+  "meta": {
+    "instanceId": "55d02d5a383051a9fe414eacaa9865f1313713146d8eb6b15e1e4b8cf72c8a81"
+  },
+  "nodeGroups": [],
+  "id": "332JoFnErfuWCQ3L",
+  "tags": []
+}
