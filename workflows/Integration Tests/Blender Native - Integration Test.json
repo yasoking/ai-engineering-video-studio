@@ -1,0 +1,252 @@
+{
+  "name": "Blender Native - Integration Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5ed5d7b5-e41f-4e54-b146-ea3116c35023",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      productionId: `video-${$execution.id}`,\n      sceneId: \"S001\",\n      assetId: \"wing_01\",\n      template: \"wing\",\n      quality: \"draft\",\n      transparent: true,\n\n      geometry: {\n        naca: \"2412\",\n        span: 2,\n        rootChord: 0.4,\n        tipChord: 0.25,\n        sweepDegrees: 10,\n        dihedralDegrees: 5,\n        twistDegrees: -2,\n        ribCount: 11\n      },\n\n      animation: {\n        type: \"exploded\",\n        durationSeconds: 3,\n        cameraOrbit: true\n      },\n\n      resolution: {\n        width: 1280,\n        height: 720,\n        fps: 12\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8fa479c8-51bc-413b-9e1c-65827af3f2de",
+      "name": "Prepare Blender Asset Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8004/jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "17342760-7def-42c0-b515-3d42b1124ae8",
+      "name": "Submit Blender Job",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9HdFS3T0v2iZzMxF",
+          "name": "Blender Native API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "e07b6609-3b74-493d-90ab-8c7b330157eb",
+      "name": "Wait for Blender",
+      "webhookId": "5c42b742-3c0e-4d46-b823-0965d6a21f9b"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://host.docker.internal:8004/jobs/' + $json.jobId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "90b462c6-1850-4142-a761-3df40aa2fa1f",
+      "name": "Check Blender Job Status",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "9HdFS3T0v2iZzMxF",
+          "name": "Blender Native API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'Unexpected Blender action: ' + ($json.polling?.nextAction ?? 'MISSING') }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        192
+      ],
+      "id": "84462178-782a-4b30-82b2-04b9863746b2",
+      "name": "Unexpected Blender Action"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ ({ VALIDATE_ASSET: 0, POLL_AGAIN: 1 })[$json.polling.nextAction] ?? 2 }}"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "33343c3b-2292-4af4-bd7c-e730e3e38f21",
+      "name": "Route Blender Job Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// Maximum permitted waiting time: 4 hours.\nconst MAX_WAIT_SECONDS = 4 * 60 * 60;\n\nconst processingStatuses = [\n  \"QUEUED\",\n  \"VALIDATING\",\n  \"RENDERING\",\n  \"ENCODING\",\n  \"VERIFYING\"\n];\n\nreturn items.map((item, index) => {\n  const job = item.json;\n\n  if (!/^[a-f0-9]{32}$/.test(job.jobId ?? \"\")) {\n    throw new Error(\"Invalid Blender job ID\");\n  }\n\n  const createdAt = Date.parse(job.createdAt);\n\n  if (!Number.isFinite(createdAt)) {\n    throw new Error(\"Invalid job creation timestamp\");\n  }\n\n  const elapsedSeconds = Math.max(\n    0,\n    (Date.now() - createdAt) / 1000\n  );\n\n  let nextAction;\n\n  if (job.status === \"COMPLETED\") {\n    if (\n      job.result?.success !== true ||\n      job.result?.ffprobeVerified !== true ||\n      job.result?.alphaDecodeVerified !== true\n    ) {\n      throw new Error(\n        \"Blender completed without valid asset verification\"\n      );\n    }\n\n    nextAction = \"VALIDATE_ASSET\";\n\n  } else if (\n    job.status === \"FAILED\" ||\n    job.status === \"CANCELLED\"\n  ) {\n    throw new Error(\n      `Blender job ${job.jobId}: ${job.status}. ` +\n      JSON.stringify(job.error ?? \"No error details\")\n    );\n\n  } else if (processingStatuses.includes(job.status)) {\n    if (elapsedSeconds >= MAX_WAIT_SECONDS) {\n      throw new Error(\n        `Blender job ${job.jobId} exceeded waiting limit`\n      );\n    }\n\n    nextAction = \"POLL_AGAIN\";\n\n  } else {\n    throw new Error(\n      `Unknown Blender job status: ${job.status}`\n    );\n  }\n\n  return {\n    json: {\n      ...job,\n      polling: {\n        elapsedSeconds: Number(elapsedSeconds.toFixed(3)),\n        maxWaitSeconds: MAX_WAIT_SECONDS,\n        intervalSeconds: 5,\n        nextAction\n      }\n    },\n    pairedItem: {\n      item: index\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "84b958df-0944-4d47-9e20-b8d9247b304e",
+      "name": "Evaluate Blender Job Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst requests = $(\"Prepare Blender Asset Request\").all();\n\nconst requestMap = new Map();\n\nfor (const item of requests) {\n  const r = item.json;\n  const key = `${r.productionId}:${r.sceneId}:${r.assetId}`;\n  requestMap.set(key, r);\n}\n\nconst seenAssets = new Set();\n\nreturn items.map((item, index) => {\n  const job = item.json;\n  const asset = job.result;\n\n  if (\n    job.status !== \"COMPLETED\" ||\n    !asset ||\n    asset.success !== true\n  ) {\n    throw new Error(\"Blender job is not completed\");\n  }\n\n  const key =\n    `${asset.productionId}:${asset.sceneId}:${asset.assetId}`;\n\n  const original = requestMap.get(key);\n\n  if (!original) {\n    throw new Error(`Unknown Blender asset: ${key}`);\n  }\n\n  if (seenAssets.has(key)) {\n    throw new Error(`Duplicate Blender asset: ${key}`);\n  }\n\n  seenAssets.add(key);\n\n  const expectedFrames = Math.ceil(\n    original.animation.durationSeconds *\n    original.resolution.fps\n  );\n\n  const expectedDuration =\n    expectedFrames / original.resolution.fps;\n\n  const expectedRelativePath =\n    `professional-assets/${original.productionId}/` +\n    `${original.sceneId}/${original.assetId}.webm`;\n\n  const expectedPath = `/output/${expectedRelativePath}`;\n\n  const checks = {\n    jobId: asset.jobId === job.jobId,\n\n    completed: asset.status === \"COMPLETED\",\n\n    engine: asset.engine === \"blender-native\",\n\n    template: asset.template === original.template,\n\n    codec: asset.codec === \"vp9\",\n\n    transparency:\n      asset.transparent === original.transparent,\n\n    width:\n      asset.width === original.resolution.width,\n\n    height:\n      asset.height === original.resolution.height,\n\n    fps:\n      asset.fps === original.resolution.fps,\n\n    frameCount:\n      asset.totalFrames === expectedFrames,\n\n    duration:\n      Number.isFinite(asset.durationSeconds) &&\n      Math.abs(\n        asset.durationSeconds - expectedDuration\n      ) <= 1 / original.resolution.fps,\n\n    fileSize:\n      Number.isInteger(asset.assetSizeBytes) &&\n      asset.assetSizeBytes > 0,\n\n    assetPath:\n      asset.assetPath === expectedPath,\n\n    relativeAssetPath:\n      asset.relativeAssetPath === expectedRelativePath,\n\n    ffprobe:\n      asset.ffprobeVerified === true,\n\n    alphaDecode:\n      asset.alphaDecodeVerified === true\n  };\n\n  const failedChecks = Object.entries(checks)\n    .filter(([name, passed]) => !passed)\n    .map(([name]) => name);\n\n  if (failedChecks.length > 0) {\n    throw new Error(\n      `Blender asset validation failed: ${key}. ` +\n      failedChecks.join(\", \")\n    );\n  }\n\n  return {\n    json: {\n      ...original,\n\n      jobId: job.jobId,\n\n      assetStatus: \"READY_FOR_COMPOSITION\",\n\n      generatedAsset: {\n        type: \"video\",\n        src: asset.relativeAssetPath,\n        absolutePath: asset.assetPath,\n        codec: asset.codec,\n        transparent: asset.transparent,\n        width: asset.width,\n        height: asset.height,\n        fps: asset.fps,\n        totalFrames: asset.totalFrames,\n        durationSeconds: asset.durationSeconds,\n        sizeBytes: asset.assetSizeBytes\n      },\n\n      performance: {\n        renderSeconds: asset.renderSeconds,\n        encodingSeconds: asset.encodingSeconds,\n        totalProcessingSeconds:\n          asset.totalProcessingSeconds,\n        pollingElapsedSeconds:\n          job.polling?.elapsedSeconds ?? null\n      },\n\n      assetValidation: {\n        passed: true,\n        checks,\n        failedChecks: []\n      },\n\n      readyForComposition: true\n    },\n\n    pairedItem: {\n      item: index\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -80
+      ],
+      "id": "6ac4a8bb-cb77-479b-9cb2-4bb2a65044b5",
+      "name": "Validate Blender Asset"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Prepare Blender Asset Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Blender Asset Request": {
+      "main": [
+        [
+          {
+            "node": "Submit Blender Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Blender Job": {
+      "main": [
+        [
+          {
+            "node": "Wait for Blender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Blender": {
+      "main": [
+        [
+          {
+            "node": "Check Blender Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Blender Job Status": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Blender Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Blender Job Status": {
+      "main": [
+        [
+          {
+            "node": "Validate Blender Asset",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait for Blender",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unexpected Blender Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Blender Job Status": {
+      "main": [
+        [
+          {
+            "node": "Route Blender Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "136f2e20-c95c-4ea9-96f7-4238d5deabfd",
+  "meta": {
+    "instanceId": "55d02d5a383051a9fe414eacaa9865f1313713146d8eb6b15e1e4b8cf72c8a81"
+  },
+  "nodeGroups": [],
+  "id": "OGb7dqKie7IAOXrV",
+  "tags": []
+}

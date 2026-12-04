@@ -1,0 +1,168 @@
+{
+  "name": "Manim - Integration Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f151fc2f-b6e1-44ae-b574-d77297150e24",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const productionId = `video-${$execution.id}`;\n\nconst common = {\n  productionId,\n  sceneId: \"S001\",\n  language: \"en\",\n  transparent: true,\n\n  resolution: {\n    width: 1280,\n    height: 720,\n    fps: 30\n  }\n};\n\nconst equationAsset = {\n  ...common,\n\n  assetId: \"equation_01\",\n  template: \"equation\",\n\n  animation: {\n    durationSeconds: 6\n  },\n\n  equations: [\n    {\n      latex: \"L=\\\\frac{1}{2}\\\\rho V^2SC_L\",\n      color: \"white\",\n      fontSize: 90,\n      transition: \"write\",\n      explanation: \"The aerodynamic lift equation\"\n    },\n    {\n      latex: \"L\\\\propto V^2\",\n      color: \"yellow\",\n      fontSize: 100,\n      transition: \"transform\",\n      explanation: \"All other parameters held constant\"\n    },\n    {\n      latex: \"V_2=2V_1\\\\Rightarrow L_2=4L_1\",\n      color: \"blue\",\n      fontSize: 85,\n      transition: \"transform\",\n      explanation: \"Doubling airspeed quadruples lift\"\n    }\n  ]\n};\n\nconst graphAsset = {\n  ...common,\n\n  assetId: \"graph_01\",\n  template: \"graph\",\n\n  animation: {\n    durationSeconds: 8\n  },\n\n  graph: {\n    xRange: [-5, 20, 5],\n    yRange: [-0.5, 2, 0.5],\n\n    xLabel: \"Angle of attack (deg)\",\n    yLabel: \"Lift coefficient (CL)\",\n\n    showGrid: true,\n\n    curves: [\n      {\n        label: \"Illustrative lift curve\",\n        color: \"blue\",\n        strokeWidth: 5,\n\n        points: [\n          [-5, -0.3],\n          [0, 0.25],\n          [5, 0.8],\n          [10, 1.35],\n          [12, 1.55],\n          [14, 1.65],\n          [15, 1.6],\n          [17, 1.35],\n          [20, 1.05]\n        ]\n      }\n    ],\n\n    markers: [\n      {\n        x: 14,\n        y: 1.65,\n        color: \"red\",\n        label: \"Stall point\",\n        showVerticalLine: true\n      }\n    ]\n  }\n};\n\nreturn [\n  { json: equationAsset },\n  { json: graphAsset }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a53315a0-cc11-4007-b04a-23f641965a9a",
+      "name": "Prepare Manim Asset Requests"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c7080504-bb73-4758-a97e-a431048d66e7",
+      "name": "Loop Over Assets"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://video-manim-service:8002/render-asset",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 3000000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        208
+      ],
+      "id": "b11ae82b-fba4-4067-b566-810421feb49d",
+      "name": "Render Manim Asset"
+    },
+    {
+      "parameters": {
+        "jsCode": "const originals = $(\"Prepare Manim Asset Requests\")\n  .all()\n  .map(item => item.json);\n\nconst makeKey = item =>\n  `${item.productionId}:${item.sceneId}:${item.assetId}`;\n\nconst requests = new Map(\n  originals.map(item => [makeKey(item), item])\n);\n\nreturn $input.all().map((item, index) => {\n\n  const asset = item.json;\n\n  const key = makeKey(asset);\n\n  const original = requests.get(key);\n\n  if (!original) {\n    throw new Error(\n      `Unknown Manim asset: ${key}`\n    );\n  }\n\n  const { width, height, fps } =\n    original.resolution;\n\n  const expectedFrames = Math.ceil(\n    original.animation.durationSeconds * fps\n  );\n\n  const expectedDuration =\n    expectedFrames / fps;\n\n  const expectedRelativePath =\n    `professional-assets/${original.productionId}/` +\n    `${original.sceneId}/${original.assetId}.webm`;\n\n  const expectedAbsolutePath =\n    `/output/${expectedRelativePath}`;\n\n  const checks = {\n\n    success:\n      asset.success === true,\n\n    completed:\n      asset.status === \"COMPLETED\",\n\n    engine:\n      asset.engine === \"manim\",\n\n    renderer:\n      asset.renderer === \"cairo\",\n\n    template:\n      asset.template === original.template,\n\n    codec:\n      asset.codec === \"vp9\",\n\n    transparency:\n      asset.transparent === true,\n\n    width:\n      asset.width === width,\n\n    height:\n      asset.height === height,\n\n    fps:\n      asset.fps === fps,\n\n    frameCount:\n      asset.totalFrames === expectedFrames,\n\n    duration:\n      Number.isFinite(asset.durationSeconds) &&\n      Math.abs(\n        asset.durationSeconds - expectedDuration\n      ) <= 1 / fps,\n\n    fileSize:\n      Number.isInteger(asset.assetSizeBytes) &&\n      asset.assetSizeBytes > 0,\n\n    assetPath:\n      asset.assetPath === expectedAbsolutePath,\n\n    relativeAssetPath:\n      asset.relativeAssetPath === expectedRelativePath,\n\n    ffprobe:\n      asset.ffprobeVerified === true,\n\n    alphaDecode:\n      asset.alphaDecodeVerified === true\n\n  };\n\n  const failedChecks = Object.entries(checks)\n    .filter(([name, passed]) => !passed)\n    .map(([name]) => name);\n\n  if (failedChecks.length > 0) {\n\n    throw new Error(\n      `Manim asset validation failed for ${key}: ` +\n      failedChecks.join(\", \")\n    );\n\n  }\n\n  return {\n\n    json: {\n\n      ...original,\n\n      assetStatus: \"READY_FOR_COMPOSITION\",\n\n      generatedAsset: {\n\n        type: \"video\",\n\n        src: asset.relativeAssetPath,\n\n        absolutePath: asset.assetPath,\n\n        codec: asset.codec,\n\n        transparent: asset.transparent,\n\n        width: asset.width,\n\n        height: asset.height,\n\n        fps: asset.fps,\n\n        totalFrames: asset.totalFrames,\n\n        durationSeconds: asset.durationSeconds,\n\n        sizeBytes: asset.assetSizeBytes\n\n      },\n\n      performance: {\n\n        renderSeconds: asset.renderSeconds,\n\n        encodingSeconds: asset.encodingSeconds,\n\n        totalProcessingSeconds:\n          asset.totalProcessingSeconds\n\n      },\n\n      assetValidation: {\n\n        passed: true,\n\n        checks,\n\n        failedChecks: []\n\n      },\n\n      readyForComposition: true\n\n    },\n\n    pairedItem: {\n      item: index\n    }\n\n  };\n\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        208
+      ],
+      "id": "32ff1ef6-c229-4c30-9872-158c6ebaa748",
+      "name": "Validate Manim Asset"
+    },
+    {
+      "parameters": {
+        "jsCode": "const originals = $(\"Prepare Manim Asset Requests\")\n  .all()\n  .map(item => item.json);\n\nconst results = $input.all()\n  .map(item => item.json);\n\nconst makeKey = item =>\n  `${item.productionId}:${item.sceneId}:${item.assetId}`;\n\nif (originals.length === 0) {\n  throw new Error(\"No Manim assets requested\");\n}\n\nconst expected = new Map();\n\nfor (const request of originals) {\n\n  const key = makeKey(request);\n\n  if (expected.has(key)) {\n    throw new Error(`Duplicate request: ${key}`);\n  }\n\n  expected.set(key, request);\n}\n\nif (results.length !== expected.size) {\n\n  throw new Error(\n    `Expected ${expected.size} assets, ` +\n    `received ${results.length}`\n  );\n\n}\n\nconst received = new Set();\nconst scenes = new Map();\n\nfor (const item of results) {\n\n  const key = makeKey(item);\n\n  if (!expected.has(key)) {\n    throw new Error(`Unexpected asset: ${key}`);\n  }\n\n  if (received.has(key)) {\n    throw new Error(`Duplicate generated asset: ${key}`);\n  }\n\n  if (\n    item.readyForComposition !== true ||\n    item.assetValidation?.passed !== true ||\n    item.assetStatus !== \"READY_FOR_COMPOSITION\" ||\n    !item.generatedAsset\n  ) {\n    throw new Error(`Asset not ready: ${key}`);\n  }\n\n  received.add(key);\n\n  const sceneKey =\n    `${item.productionId}:${item.sceneId}`;\n\n  if (!scenes.has(sceneKey)) {\n\n    scenes.set(sceneKey, {\n\n      productionId: item.productionId,\n      sceneId: item.sceneId,\n\n      engine: \"manim\",\n\n      assets: [],\n\n      totalAssetSizeBytes: 0,\n      totalProcessingSeconds: 0\n\n    });\n\n  }\n\n  const scene = scenes.get(sceneKey);\n\n  scene.assets.push({\n\n    assetId: item.assetId,\n\n    template: item.template,\n\n    ...item.generatedAsset,\n\n    validationPassed: true\n\n  });\n\n  scene.totalAssetSizeBytes +=\n    item.generatedAsset.sizeBytes;\n\n  scene.totalProcessingSeconds +=\n    item.performance.totalProcessingSeconds;\n\n}\n\nfor (const key of expected.keys()) {\n\n  if (!received.has(key)) {\n    throw new Error(`Missing generated asset: ${key}`);\n  }\n\n}\n\nreturn Array.from(scenes.values()).map(scene => ({\n\n  json: {\n\n    ...scene,\n\n    totalAssets: scene.assets.length,\n\n    totalProcessingSeconds: Number(\n      scene.totalProcessingSeconds.toFixed(3)\n    ),\n\n    collectionStatus: \"COMPLETED\",\n\n    allAssetsValidated: true,\n\n    readyForComposition: true\n\n  }\n\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "d1d56354-412a-4eb6-b1b8-0c511fe779e9",
+      "name": "Collect Manim Assets"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Prepare Manim Asset Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Manim Asset Requests": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Assets": {
+      "main": [
+        [
+          {
+            "node": "Collect Manim Assets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render Manim Asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Manim Asset": {
+      "main": [
+        [
+          {
+            "node": "Validate Manim Asset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Manim Asset": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ba720cb1-0085-4c14-8c85-18fef9b28999",
+  "meta": {
+    "instanceId": "55d02d5a383051a9fe414eacaa9865f1313713146d8eb6b15e1e4b8cf72c8a81"
+  },
+  "nodeGroups": [],
+  "id": "WWj66KsS2pmwwQLv",
+  "tags": []
+}
