@@ -1,0 +1,3 @@
+import React from 'react';
+import {THEME,getFontFamily,getTextDirection} from '../theme';
+export const SceneHeader = ({chapter,title,language='en'}) => <div dir={getTextDirection(language)} style={{position:'absolute',top:64,left:96,right:96,fontFamily:getFontFamily(language),color:THEME.colors.text}}><div style={{fontSize:24,letterSpacing:language==='ar'?0:4,color:THEME.colors.textSecondary,borderInlineStart:'5px solid '+THEME.colors.primary,paddingInlineStart:18}}>{chapter}</div><div style={{fontSize:60,fontWeight:700,lineHeight:1.35,marginTop:14}}>{title}</div></div>;

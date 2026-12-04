@@ -1,0 +1,41 @@
+﻿services:
+
+  video-validation-service:
+
+    build:
+      context: ./renderers/validation
+
+    container_name: video-validation-service
+
+    restart: unless-stopped
+
+    init: true
+
+    mem_limit: 256m
+
+    cpus: 1.0
+
+    volumes:
+      - ./contracts:/contracts:ro
+
+    networks:
+      - receptionist-network
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8008/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+
+  receptionist-network:
+
+    external: true
+
+    name: ${VIDEO_STUDIO_NETWORK:-ai-video-studio-network}

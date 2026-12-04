@@ -1,0 +1,4 @@
+import React from 'react';
+import {useCurrentFrame,interpolate} from 'remotion';
+import {THEME,getFontFamily,getTextDirection} from '../theme';
+export const DefinitionPanel=({title,description,language='en',start=0,color=THEME.colors.primary})=>{const f=useCurrentFrame();const opacity=interpolate(f,[start,start+15],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});return <div dir={getTextDirection(language)} style={{position:'absolute',left:96,right:96,bottom:90,borderTop:'1px solid '+THEME.colors.border,paddingTop:24,textAlign:'center',opacity,fontFamily:getFontFamily(language)}}><div style={{color,fontSize:42,fontWeight:700}}>{title}</div><div style={{color:THEME.colors.text,fontSize:32,marginTop:12}}>{description}</div></div>};

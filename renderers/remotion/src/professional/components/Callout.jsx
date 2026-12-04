@@ -1,0 +1,3 @@
+import React from 'react';
+import {useCurrentFrame,interpolate} from 'remotion';
+export const Callout=({x,y,endX,endY,color='#94A3B8',start=0})=>{const f=useCurrentFrame();const p=interpolate(f,[start,start+15],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});return <g opacity={p}><circle cx={x} cy={y} r="5" fill={color}/><line x1={x} y1={y} x2={x+(endX-x)*p} y2={y+(endY-y)*p} stroke={color} strokeWidth="2"/></g>};

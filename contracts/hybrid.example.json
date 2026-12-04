@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "2.0",
+  "videoTitle": "Quadcopter overview",
+  "language": "en",
+  "voice": "en-US-GuyNeural",
+  "durationMinutes": 0.25,
+  "quality": "draft",
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "sources": [
+    {
+      "id": "REF001",
+      "title": "NASA - Lift Equation",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/"
+    },
+    {
+      "id": "REF002",
+      "title": "NASA - Inclination Effects on Lift",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/inclination-effects-on-lift/"
+    },
+    {
+      "id": "REF003",
+      "title": "FAA - Aviation Maintenance Technician Handbooks",
+      "url": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "S001",
+      "sourceIds": [
+        "REF001",
+        "REF003"
+      ],
+      "title": "Quadcopter overview",
+      "narration": "A quadcopter uses four rotors to generate lift. Changing the thrust of individual rotors allows the aircraft to control its attitude and movement. The onboard flight controller coordinates the motors.",
+      "visualConcept": "Orbit around a foldable quadcopter.",
+      "background": {
+        "color": "#0B1424",
+        "grid": true
+      },
+      "assets": [
+        {
+          "assetId": "wing_01",
+          "engine": "blender",
+          "template": "universal",
+          "transparent": true,
+          "geometry": {
+            "objects": [
+              {
+                "id": "drone",
+                "type": "model",
+                "file": "drone.glb",
+                "size": 0.5
+              }
+            ]
+          },
+          "animation": {
+            "type": "orbit",
+            "durationSeconds": 8,
+            "cameraOrbit": true
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "title_01",
+          "type": "text",
+          "text": "Quadcopter overview",
+          "x": 100,
+          "y": 60,
+          "width": 1720,
+          "fontSize": 60,
+          "color": "#F8FAFC",
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "wing_layer",
+          "type": "asset",
+          "assetId": "wing_01",
+          "x": 100,
+          "y": 160,
+          "width": 1720,
+          "height": 760,
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 1
+        }
+      ]
+    }
+  ]
+}

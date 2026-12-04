@@ -1,0 +1,4 @@
+import React from 'react';
+import {AbsoluteFill} from 'remotion';
+import {THEME} from '../theme';
+export const CinematicBackground = () => <AbsoluteFill style={{background:`radial-gradient(ellipse at 28% 35%, #14283b 0%, transparent 60%), radial-gradient(ellipse at 90% 15%, #21140d 0%, transparent 45%), ${THEME.colors.background}`}}><AbsoluteFill style={{opacity:0.08,backgroundImage:'repeating-linear-gradient(115deg, transparent 0px, transparent 3px, #718096 4px, transparent 5px)'}}/><AbsoluteFill style={{background:'radial-gradient(ellipse, transparent 45%, rgba(0,0,0,.65) 100%)'}}/></AbsoluteFill>;

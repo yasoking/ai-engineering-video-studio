@@ -1,0 +1,13 @@
+﻿services:
+  video-packaging-service:
+    build:
+      context: ./renderers/packaging
+    restart: unless-stopped
+    init: true
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 512m
+    cpus: 1.0
+

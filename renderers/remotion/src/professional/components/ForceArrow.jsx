@@ -1,0 +1,4 @@
+import React from 'react';
+import {useCurrentFrame,interpolate,Easing} from 'remotion';
+import {getForceColor} from '../theme';
+export const ForceArrow=({x,y,dx,dy,type='lift',start=0,duration=24})=>{const f=useCurrentFrame();const p=interpolate(f,[start,start+Math.max(1,duration)],[0,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});const length=Math.hypot(dx,dy);if(!length||p===0)return null;const c=getForceColor(type);const angle=Math.atan2(dy,dx)*180/Math.PI;return <g transform={`translate(${x} ${y}) rotate(${angle})`} style={{filter:`drop-shadow(0 0 10px ${c})`}}><line x1="0" y1="0" x2={Math.max(0,length*p-24)} y2="0" stroke={c} strokeWidth="9"/><path d={`M ${Math.max(0,length*p-30)} -14 L ${length*p} 0 L ${Math.max(0,length*p-30)} 14 Z`} fill={c}/></g>};

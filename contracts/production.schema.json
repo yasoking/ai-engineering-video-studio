@@ -1,0 +1,2311 @@
+{
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "videoTitle": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "language": {
+      "enum": [
+        "ar",
+        "en"
+      ]
+    },
+    "voice": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[A-Za-z]{2,3}-[A-Za-z]{2,4}-[A-Za-z0-9]+Neural$"
+    },
+    "durationMinutes": {
+      "type": "number",
+      "minimum": 0.016666666666666666,
+      "maximum": 60
+    },
+    "quality": {
+      "enum": [
+        "draft",
+        "standard",
+        "professional",
+        "premium"
+      ]
+    },
+    "resolution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "const": 1280
+            },
+            "height": {
+              "const": 720
+            },
+            "fps": {
+              "enum": [
+                24,
+                25,
+                30,
+                60
+              ]
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "fps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "width": {
+              "const": 1920
+            },
+            "height": {
+              "const": 1080
+            },
+            "fps": {
+              "enum": [
+                24,
+                25,
+                30,
+                60
+              ]
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "fps"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 0,
+      "maxItems": 500
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene"
+      },
+      "minItems": 1,
+      "maxItems": 300
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "videoTitle",
+    "language",
+    "voice",
+    "durationMinutes",
+    "quality",
+    "resolution",
+    "sources",
+    "scenes"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Professional V2 canonical production input",
+  "description": "Strict generation profile; validate canonical input before runtime metadata is attached. Cross-field and renderer checks remain separate.",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?://[^\\s/]+(?:[/?#][^\\s]*)?$"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "geometry": {
+      "type": "object",
+      "properties": {
+        "naca": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "span": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 20
+        },
+        "rootChord": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        },
+        "tipChord": {
+          "type": "number",
+          "minimum": 0.03,
+          "maximum": 5
+        },
+        "sweepDegrees": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 60
+        },
+        "dihedralDegrees": {
+          "type": "number",
+          "minimum": -30,
+          "maximum": 30
+        },
+        "twistDegrees": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 20
+        },
+        "ribCount": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 41
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "equation": {
+      "type": "object",
+      "properties": {
+        "latex": {
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "color": {
+          "enum": [
+            "white",
+            "blue",
+            "green",
+            "orange",
+            "yellow",
+            "red"
+          ]
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 160
+        },
+        "transition": {
+          "enum": [
+            "write",
+            "transform",
+            "fade"
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tex": {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "color": {
+                "enum": [
+                  "white",
+                  "blue",
+                  "green",
+                  "orange",
+                  "yellow",
+                  "red"
+                ]
+              }
+            },
+            "required": [
+              "tex",
+              "color"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "latex"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "xRange": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -1000000000.0,
+            "maximum": 1000000000.0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "yRange": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -1000000000.0,
+            "maximum": 1000000000.0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "xLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "yLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "showGrid": {
+          "type": "boolean"
+        },
+        "curves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "color": {
+                "enum": [
+                  "white",
+                  "blue",
+                  "green",
+                  "orange",
+                  "yellow",
+                  "red"
+                ]
+              },
+              "strokeWidth": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -1000000000.0,
+                    "maximum": 1000000000.0
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 2,
+                "maxItems": 2000
+              }
+            },
+            "required": [
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -1000000000.0,
+                "maximum": 1000000000.0
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000000.0,
+                "maximum": 1000000000.0
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "color": {
+                "enum": [
+                  "white",
+                  "blue",
+                  "green",
+                  "orange",
+                  "yellow",
+                  "red"
+                ]
+              },
+              "showVerticalLine": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 12
+        }
+      },
+      "required": [
+        "xRange",
+        "yRange",
+        "curves"
+      ],
+      "additionalProperties": false
+    },
+    "wingAsset": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "engine": {
+          "const": "blender"
+        },
+        "template": {
+          "const": "wing"
+        },
+        "transparent": {
+          "const": true
+        },
+        "animation": {
+          "type": "object",
+          "properties": {
+            "durationSeconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "type": {
+              "enum": [
+                "static",
+                "orbit",
+                "exploded",
+                "assembly"
+              ]
+            },
+            "cameraOrbit": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "durationSeconds",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        }
+      },
+      "required": [
+        "assetId",
+        "engine",
+        "template",
+        "transparent",
+        "animation",
+        "geometry"
+      ],
+      "additionalProperties": false
+    },
+    "equationAsset": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "engine": {
+          "const": "manim"
+        },
+        "template": {
+          "const": "equation"
+        },
+        "transparent": {
+          "const": true
+        },
+        "animation": {
+          "type": "object",
+          "properties": {
+            "durationSeconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "durationSeconds"
+          ],
+          "additionalProperties": false
+        },
+        "equations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/equation"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "assetId",
+        "engine",
+        "template",
+        "transparent",
+        "animation",
+        "equations"
+      ],
+      "additionalProperties": false
+    },
+    "graphAsset": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "engine": {
+          "const": "manim"
+        },
+        "template": {
+          "const": "graph"
+        },
+        "transparent": {
+          "const": true
+        },
+        "animation": {
+          "type": "object",
+          "properties": {
+            "durationSeconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "durationSeconds"
+          ],
+          "additionalProperties": false
+        },
+        "graph": {
+          "$ref": "#/$defs/graph"
+        }
+      },
+      "required": [
+        "assetId",
+        "engine",
+        "template",
+        "transparent",
+        "animation",
+        "graph"
+      ],
+      "additionalProperties": false
+    },
+    "asset": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/wingAsset"
+        },
+        {
+          "$ref": "#/$defs/equationAsset"
+        },
+        {
+          "$ref": "#/$defs/graphAsset"
+        },
+        {
+          "$ref": "#/$defs/universalAsset"
+        }
+      ]
+    },
+    "assetLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "startRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "endRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fadeInSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "fadeOutSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "type": {
+          "const": "asset"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1920
+        },
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1080
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover",
+            "fill"
+          ]
+        },
+        "playbackMode": {
+          "enum": [
+            "normal",
+            "stretch",
+            "hold",
+            "loop"
+          ]
+        },
+        "playbackRate": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4
+        },
+        "sourceStartFrame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 36000
+        },
+        "borderRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "startRatio",
+        "endRatio",
+        "x",
+        "y",
+        "width",
+        "height",
+        "assetId"
+      ],
+      "additionalProperties": false
+    },
+    "textLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "startRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "endRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fadeInSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "fadeOutSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "type": {
+          "const": "text"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1920
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 200
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "startRatio",
+        "endRatio",
+        "x",
+        "y",
+        "width",
+        "text",
+        "fontSize",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "arrowLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "startRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "endRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fadeInSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "fadeOutSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "type": {
+          "const": "arrow"
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        "x2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        "y1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        "y2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "headSize": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "glow": {
+          "type": "boolean"
+        },
+        "growthFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 36000
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "startRatio",
+        "endRatio",
+        "x1",
+        "x2",
+        "y1",
+        "y2",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "layer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/assetLayer"
+        },
+        {
+          "$ref": "#/$defs/textLayer"
+        },
+        {
+          "$ref": "#/$defs/arrowLayer"
+        },
+        {
+          "$ref": "#/$defs/diagramLayer"
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "sceneId": {
+          "type": "string",
+          "pattern": "^S[0-9]{3,12}$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "narration": {
+          "type": "string",
+          "maxLength": 20000,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "visualConcept": {
+          "type": "string",
+          "maxLength": 20000,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "minItems": 0,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "background": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "grid": {
+              "type": "boolean"
+            },
+            "gradient": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "sceneId",
+        "title",
+        "narration",
+        "sourceIds",
+        "background",
+        "assets",
+        "layers"
+      ],
+      "additionalProperties": false
+    },
+    "universalAsset": {
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "engine": {
+          "const": "blender"
+        },
+        "template": {
+          "const": "universal"
+        },
+        "transparent": {
+          "const": true
+        },
+        "animation": {
+          "type": "object",
+          "properties": {
+            "durationSeconds": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "type": {
+              "enum": [
+                "static",
+                "orbit",
+                "exploded",
+                "assembly"
+              ]
+            },
+            "cameraOrbit": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "durationSeconds",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        "geometry": {
+          "type": "object",
+          "properties": {
+            "objects": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  },
+                  "type": {
+                    "enum": [
+                      "box",
+                      "cylinder",
+                      "cone",
+                      "sphere",
+                      "tube",
+                      "mesh",
+                      "model"
+                    ]
+                  },
+                  "location": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -100,
+                      "maximum": 100
+                    }
+                  },
+                  "rotationDegrees": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -3600,
+                      "maximum": 3600
+                    }
+                  },
+                  "explodeOffset": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -100,
+                      "maximum": 100
+                    }
+                  },
+                  "spinDegrees": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -3600,
+                      "maximum": 3600
+                    }
+                  },
+                  "bevel": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "material": {
+                    "enum": [
+                      "aluminum",
+                      "steel",
+                      "anodized_blue",
+                      "carbon_fiber",
+                      "gold_alloy",
+                      "plastic",
+                      "rubber",
+                      "highlight_yellow",
+                      "studio_floor",
+                      "balsa_wood",
+                      "fiberglass_white"
+                    ]
+                  },
+                  "dimensions": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 100
+                    }
+                  },
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 100
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 100
+                  },
+                  "topRadius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "innerRadius": {
+                    "type": "number",
+                    "minimum": 0.0001,
+                    "maximum": 100
+                  },
+                  "size": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 100
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,100}\\.glb$"
+                  },
+                  "vertices": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "number",
+                        "minimum": -100,
+                        "maximum": 100
+                      }
+                    }
+                  },
+                  "faces": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "items": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 64,
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9999
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "type"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "box"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "dimensions"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "cylinder"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "radius",
+                        "height"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "cone"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "radius",
+                        "height"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "sphere"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "radius"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "tube"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "radius",
+                        "innerRadius",
+                        "height"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "mesh"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "vertices",
+                        "faces"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "model"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "file"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "objects"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "assetId",
+        "engine",
+        "template",
+        "transparent",
+        "animation",
+        "geometry"
+      ],
+      "additionalProperties": false
+    },
+    "diagramKeyframe": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "easing": {
+          "enum": [
+            "linear",
+            "easeIn",
+            "easeOut",
+            "easeInOut"
+          ]
+        },
+        "translateX": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "translateY": {
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -36000,
+          "maximum": 36000
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "draw": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "translateX"
+          ]
+        },
+        {
+          "required": [
+            "translateY"
+          ]
+        },
+        {
+          "required": [
+            "rotation"
+          ]
+        },
+        {
+          "required": [
+            "scale"
+          ]
+        },
+        {
+          "required": [
+            "opacity"
+          ]
+        },
+        {
+          "required": [
+            "draw"
+          ]
+        }
+      ]
+    },
+    "diagramObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "rect"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                },
+                "rx": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "circle"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "cx": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "cy": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "r": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "cx",
+                "cy",
+                "r"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "ellipse"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "cx": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "cy": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "rx": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                },
+                "ry": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "cx",
+                "cy",
+                "rx",
+                "ry"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "line"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "x1": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y1": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "x2": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y2": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "x1",
+                "y1",
+                "x2",
+                "y2"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "polygon"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 3,
+                  "maxItems": 500
+                }
+              },
+              "required": [
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "polyline"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "minItems": 2,
+                  "maxItems": 500
+                }
+              },
+              "required": [
+                "points"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/diagramKeyframe"
+              }
+            },
+            "type": {
+              "const": "path"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "d": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000,
+                  "pattern": "^\\s*[Mm][MmZzLlHhVvCcSsQqTtAaEe0-9.,+\\s-]*$"
+                }
+              },
+              "required": [
+                "d"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^(none|#[0-9A-Fa-f]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "zIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "pivotX": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "pivotY": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "startRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "endRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "keyframes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/diagramKeyframe"
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "draw"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            "type": {
+              "const": "text"
+            },
+            "geometry": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "\\S"
+                },
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 8,
+                  "maximum": 200
+                },
+                "fontWeight": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 900
+                },
+                "textAnchor": {
+                  "enum": [
+                    "start",
+                    "middle",
+                    "end"
+                  ]
+                },
+                "direction": {
+                  "enum": [
+                    "ltr",
+                    "rtl"
+                  ]
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "geometry"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "diagramLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "startRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "endRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fadeInSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "fadeOutSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1920
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1080
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1920
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1080
+        },
+        "type": {
+          "const": "diagram"
+        },
+        "viewBoxWidth": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "viewBoxHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/diagramObject"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "startRatio",
+        "endRatio",
+        "x",
+        "y",
+        "width",
+        "height",
+        "objects"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "language": {
+            "const": "ar"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "voice": {
+            "pattern": "^ar-"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "language": {
+            "const": "en"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "voice": {
+            "pattern": "^en-"
+          }
+        }
+      }
+    }
+  ]
+}

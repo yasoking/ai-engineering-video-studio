@@ -1,4 +1,4 @@
-# Byte-compiled / optimized / DLL files
+﻿# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
 *$py.class
@@ -221,3 +221,39 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AI Engineering Video Studio security rules
+.env
+.env.*
+!.env.example
+**/secrets/
+**/logs/
+**/state/
+**/__pycache__/
+**/node_modules/
+**/.venv/
+output/
+telegram-requests/
+*.log
+*.bak
+*.before-*
+*.pyc
+*.glb
+*.mp4
+*.webm
+*.mp3
+*.zip
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+**/dist/
+**/build/
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite
+*.sqlite3
+*-backup-*/
+task-backups/
+*-review.csv

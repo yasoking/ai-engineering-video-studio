@@ -1,0 +1,103 @@
+﻿
+services:
+  video-tts-service:
+    build:
+      context: ./tts-service
+    container_name: video-tts-service
+    restart: unless-stopped
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 1g
+    cpus: 2.0
+
+  video-remotion-service:
+    build:
+      context: ./renderers/remotion
+    container_name: video-remotion-service
+    restart: unless-stopped
+    init: true
+    shm_size: "2gb"
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 6g
+    cpus: 4.0
+
+  video-manim-service:
+    build:
+      context: ./renderers/manim
+    container_name: video-manim-service
+    restart: unless-stopped
+    init: true
+    mem_limit: 4g
+    cpus: 4.0
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+
+  video-blender-service:
+    build:
+      context: ./renderers/blender
+    container_name: video-blender-service
+    restart: unless-stopped
+    init: true
+    shm_size: "1gb"
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 4g
+    cpus: 4.0
+
+  video-assembly-service:
+    build:
+      context: ./renderers/assembly
+    container_name: video-assembly-service
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 4g
+    cpus: 4.0
+
+  video-subtitle-service:
+    build:
+      context: ./renderers/subtitles
+    container_name: video-subtitle-service
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+    mem_limit: 512m
+    cpus: 1.0
+
+  video-quality-control-service:
+    build:
+      context: ./renderers/quality-control
+      dockerfile: Dockerfile
+    container_name: video-quality-control-service
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 120s
+    mem_limit: 4g
+    cpus: 4.0
+    volumes:
+      - ./output:/output
+    networks:
+      - receptionist-network
+
+networks:
+  receptionist-network:
+    external: true
+    name: ${VIDEO_STUDIO_NETWORK:-ai-video-studio-network}
+

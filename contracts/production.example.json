@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "2.0",
+  "videoTitle": "How Aircraft Wings Generate Lift",
+  "language": "en",
+  "voice": "en-US-GuyNeural",
+  "durationMinutes": 0.85,
+  "quality": "draft",
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "sources": [
+    {
+      "id": "REF001",
+      "title": "NASA - Lift Equation",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/"
+    },
+    {
+      "id": "REF002",
+      "title": "NASA - Inclination Effects on Lift",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/inclination-effects-on-lift/"
+    },
+    {
+      "id": "REF003",
+      "title": "FAA - Aviation Maintenance Technician Handbooks",
+      "url": "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "S001",
+      "sourceIds": [
+        "REF001",
+        "REF003"
+      ],
+      "title": "Aircraft Wing Structure",
+      "narration": "An aircraft wing combines aerodynamic shape with structural strength. Its outer surface interacts with the airflow, while internal ribs maintain the airfoil shape. Spars carry much of the bending load generated during flight. Together, these components allow the wing to produce lift while supporting aerodynamic forces.",
+      "visualConcept": "A cinematic exploded aircraft wing showing the external skin, internal ribs, and structural spars.",
+      "background": {
+        "color": "#0B1424",
+        "grid": true
+      },
+      "assets": [
+        {
+          "assetId": "wing_01",
+          "engine": "blender",
+          "template": "wing",
+          "transparent": true,
+          "geometry": {
+            "span": 2,
+            "rootChord": 0.4,
+            "tipChord": 0.25,
+            "ribCount": 11,
+            "naca": "2412",
+            "sweepDegrees": 10,
+            "dihedralDegrees": 5,
+            "twistDegrees": -2
+          },
+          "animation": {
+            "type": "exploded",
+            "durationSeconds": 8,
+            "cameraOrbit": true
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "title_01",
+          "type": "text",
+          "text": "Aircraft Wing Structure",
+          "x": 100,
+          "y": 60,
+          "width": 1720,
+          "fontSize": 60,
+          "color": "#F8FAFC",
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "wing_layer",
+          "type": "asset",
+          "assetId": "wing_01",
+          "x": 30,
+          "y": 160,
+          "width": 1300,
+          "height": 760,
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "label_skin",
+          "type": "text",
+          "text": "Outer Skin\nAerodynamic surface",
+          "x": 1320,
+          "y": 260,
+          "width": 520,
+          "fontSize": 40,
+          "color": "#38BDF8",
+          "startRatio": 0.15,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "label_ribs",
+          "type": "text",
+          "text": "Ribs\nMaintain airfoil shape",
+          "x": 1320,
+          "y": 450,
+          "width": 520,
+          "fontSize": 40,
+          "color": "#F8FAFC",
+          "startRatio": 0.35,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "label_spars",
+          "type": "text",
+          "text": "Spars\nCarry bending loads",
+          "x": 1320,
+          "y": 640,
+          "width": 520,
+          "fontSize": 40,
+          "color": "#FBBF24",
+          "startRatio": 0.55,
+          "endRatio": 1,
+          "zIndex": 10
+        }
+      ]
+    },
+    {
+      "sceneId": "S002",
+      "sourceIds": [
+        "REF001"
+      ],
+      "title": "The Lift Equation",
+      "narration": "The aerodynamic lift equation relates lift to air density, airspeed, wing reference area, and the lift coefficient. Notice that velocity is squared. If airspeed doubles while density, reference area, and lift coefficient remain constant, the resulting lift becomes four times greater.",
+      "visualConcept": "Animated lift equation followed by a mathematical comparison showing the quadratic relationship between airspeed and lift.",
+      "background": {
+        "color": "#0B1424",
+        "grid": true
+      },
+      "assets": [
+        {
+          "assetId": "equation_01",
+          "engine": "manim",
+          "template": "equation",
+          "transparent": true,
+          "animation": {
+            "durationSeconds": 10
+          },
+          "equations": [
+            {
+              "latex": "L=\\frac{1}{2}\\rho V^2SC_L",
+              "color": "white",
+              "fontSize": 90,
+              "transition": "write",
+              "explanation": "The aerodynamic lift equation"
+            },
+            {
+              "latex": "\\frac{L_2}{L_1}=\\left(\\frac{V_2}{V_1}\\right)^2",
+              "color": "white",
+              "fontSize": 90,
+              "transition": "transform",
+              "explanation": "Constant density, area and lift coefficient"
+            },
+            {
+              "latex": "V_2=2V_1\\quad\\Rightarrow\\quad L_2=4L_1",
+              "color": "white",
+              "fontSize": 90,
+              "transition": "transform",
+              "explanation": "Double airspeed, four times the lift"
+            }
+          ]
+        }
+      ],
+      "layers": [
+        {
+          "id": "title_02",
+          "type": "text",
+          "text": "The Lift Equation",
+          "x": 100,
+          "y": 60,
+          "width": 1720,
+          "fontSize": 60,
+          "color": "#F8FAFC",
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "equation_layer",
+          "type": "asset",
+          "assetId": "equation_01",
+          "x": 100,
+          "y": 160,
+          "width": 1720,
+          "height": 720,
+          "startRatio": 0.05,
+          "endRatio": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "velocity_label",
+          "type": "text",
+          "text": "Lift is proportional to airspeed squared at constant CL, density and area",
+          "x": 200,
+          "y": 850,
+          "width": 1520,
+          "fontSize": 36,
+          "color": "#38BDF8",
+          "startRatio": 0.45,
+          "endRatio": 1,
+          "zIndex": 10
+        }
+      ]
+    },
+    {
+      "sceneId": "S003",
+      "sourceIds": [
+        "REF002"
+      ],
+      "title": "Angle of Attack and Stall",
+      "narration": "Increasing the angle of attack generally increases the lift coefficient before stall. Beyond the critical angle, substantial airflow separation causes the lift coefficient to decrease. The critical angle depends on the airfoil, Reynolds number, and other operating conditions. This graph illustrates the general behavior rather than measured experimental data.",
+      "visualConcept": "An animated illustrative lift coefficient curve showing the approximately linear region, maximum lift coefficient, and post-stall reduction.",
+      "background": {
+        "color": "#0B1424",
+        "grid": true
+      },
+      "assets": [
+        {
+          "assetId": "graph_01",
+          "engine": "manim",
+          "template": "graph",
+          "transparent": true,
+          "animation": {
+            "durationSeconds": 10
+          },
+          "graph": {
+            "xRange": [
+              -5,
+              20,
+              5
+            ],
+            "yRange": [
+              -0.5,
+              2,
+              0.5
+            ],
+            "xLabel": "Angle of attack (deg)",
+            "yLabel": "Lift coefficient (CL)",
+            "showGrid": true,
+            "curves": [
+              {
+                "label": "Illustrative lift curve",
+                "color": "blue",
+                "strokeWidth": 5,
+                "points": [
+                  [
+                    -5,
+                    -0.3
+                  ],
+                  [
+                    0,
+                    0.25
+                  ],
+                  [
+                    5,
+                    0.8
+                  ],
+                  [
+                    10,
+                    1.35
+                  ],
+                  [
+                    12,
+                    1.55
+                  ],
+                  [
+                    14,
+                    1.65
+                  ],
+                  [
+                    15,
+                    1.6
+                  ],
+                  [
+                    17,
+                    1.35
+                  ],
+                  [
+                    20,
+                    1.05
+                  ]
+                ]
+              }
+            ],
+            "markers": [
+              {
+                "x": 14,
+                "y": 1.65,
+                "color": "red",
+                "label": "Illustrative stall point",
+                "showVerticalLine": true
+              }
+            ]
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "title_03",
+          "type": "text",
+          "text": "Angle of Attack and Stall",
+          "x": 100,
+          "y": 60,
+          "width": 1720,
+          "fontSize": 60,
+          "color": "#F8FAFC",
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "graph_layer",
+          "type": "asset",
+          "assetId": "graph_01",
+          "x": 50,
+          "y": 150,
+          "width": 1280,
+          "height": 760,
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 1
+        },
+        {
+          "id": "stall_label",
+          "type": "text",
+          "text": "Before Stall\nLift coefficient increases",
+          "x": 1320,
+          "y": 270,
+          "width": 520,
+          "fontSize": 38,
+          "color": "#38BDF8",
+          "startRatio": 0.1,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "separation_label",
+          "type": "text",
+          "text": "After Stall\nFlow separation reduces lift coefficient",
+          "x": 1320,
+          "y": 510,
+          "width": 520,
+          "fontSize": 38,
+          "color": "#F87171",
+          "startRatio": 0.4,
+          "endRatio": 1,
+          "zIndex": 10
+        },
+        {
+          "id": "data_disclaimer",
+          "type": "text",
+          "text": "Illustrative data - not experimental measurements",
+          "x": 150,
+          "y": 920,
+          "width": 1620,
+          "fontSize": 30,
+          "color": "#94A3B8",
+          "startRatio": 0,
+          "endRatio": 1,
+          "zIndex": 10
+        }
+      ]
+    }
+  ]
+}
