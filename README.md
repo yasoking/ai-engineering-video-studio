@@ -224,3 +224,12 @@ Mechatronics Engineer | AI Automation | Software Development | Engineering Visua
 [GitHub](https://github.com/yasoking) · [YouTube — Yaso Lab](https://www.youtube.com/@yasolab-c6f)
 
 **Project status:** Active development — engineering portfolio and research-oriented automation platform.
+
+## Technical Documentation
+
+- [Installation and Configuration](docs/INSTALLATION.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Production Pipeline](docs/PRODUCTION_PIPELINE.md)
+- [Validation and Quality Control](docs/VALIDATION.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+
